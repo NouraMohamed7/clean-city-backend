@@ -66,6 +66,14 @@ if ($user->role === 'company') {
      */
     public function login(array $credentials): array
     {
+        $user = User::where('email', $credentials['email'])->first();
+
+        if ($user && ! $user->is_active) {
+            throw ValidationException::withMessages([
+                'email' => ['This account has been disabled.'],
+            ]);
+        }
+
         if (!Auth::attempt($credentials)) {
             throw ValidationException::withMessages([
                 'email' => ['Invalid credentials.'],
