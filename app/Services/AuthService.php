@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\Company;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -15,50 +16,41 @@ class AuthService
      */
     public function register(array $data): array
     {
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['password']),
-            'role' => $data['role'] ?? 'user',
-            'city_id' => $data['city_id'] ?? null,
-            'total_points' => 0,
-            'is_active' => true,
-        ]);
-
-        // If company role, create company record
-        if ($user->role === 'company' && !empty($data['company'])) {
-            Company::create([
-                'user_id' => $user->id,
-                'name' => $data['company']['name'],
-                'city_id' => $data['company']['city_id'],
-                'coverage_areas' => json_encode($data['company']['coverage_areas'] ?? []),
-                'phone' => $data['company']['phone'] ?? null,
+        // User, company profile and token are created together or not at all,
+        // so a failure halfway never leaves a half-registered account behind.
+        return DB::transaction(function () use ($data) {
+            $user = User::create([
+                'name' => $data['name'],
                 'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'role' => $data['role'] ?? 'user',
+                'city_id' => $data['city_id'] ?? null,
+                'total_points' => 0,
                 'is_active' => true,
-                'latitude' => $data['company']['latitude'] ?? null,
-            'longitude' => $data['company']['longitude'] ?? null,
             ]);
-        }
 
-if ($user->role === 'company') {
-    if (
-        empty($data['company']['latitude']) ||
-        empty($data['company']['longitude'])
-    ) {
-        throw ValidationException::withMessages([
-            'company.location' => 'Company location is required.',
-        ]);
-    }
-}
+            // If company role, create company record
+            if ($user->role === 'company' && ! empty($data['company'])) {
+                Company::create([
+                    'user_id' => $user->id,
+                    'name' => $data['company']['name'],
+                    'city_id' => $data['company']['city_id'],
+                    'coverage_areas' => json_encode($data['company']['coverage_areas'] ?? []),
+                    'phone' => $data['company']['phone'] ?? null,
+                    'email' => $data['email'],
+                    'is_active' => true,
+                    'latitude' => $data['company']['latitude'] ?? null,
+                    'longitude' => $data['company']['longitude'] ?? null,
+                ]);
+            }
 
+            $token = $user->createToken('cleancity')->plainTextToken;
 
-
-        $token = $user->createToken('cleancity')->plainTextToken;
-
-        return [
-            'user' => $user->load('company'),
-            'token' => $token,
-        ];
+            return [
+                'user' => $user->load('company'),
+                'token' => $token,
+            ];
+        });
     }
 
     /**
