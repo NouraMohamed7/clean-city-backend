@@ -41,7 +41,7 @@ class AccountStatusTest extends TestCase
         // One request only: the auth guard keeps the user it resolved for the
         // lifetime of a test app instance, so a second request in the same test
         // would still see the pre-ban user.
-        $this->withHeader('Authorization', 'Bearer ' . $token)
+        $this->withHeader('Authorization', 'Bearer '.$token)
             ->getJson('/api/auth/me')
             ->assertStatus(403);
     }

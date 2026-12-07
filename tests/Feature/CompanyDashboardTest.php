@@ -46,7 +46,7 @@ class CompanyDashboardTest extends TestCase
 
         $this->assertSame($this->companyOne()->id, $report->assigned_company_id);
 
-        $response = $this->withHeader('Authorization', 'Bearer ' . $this->tokenFor('company1@example.com'))
+        $response = $this->withHeader('Authorization', 'Bearer '.$this->tokenFor('company1@example.com'))
             ->getJson('/api/company/stats');
 
         $response->assertStatus(200);
@@ -58,7 +58,7 @@ class CompanyDashboardTest extends TestCase
         $this->seed();
         $this->createReportAsSara();
 
-        $response = $this->withHeader('Authorization', 'Bearer ' . $this->tokenFor('company1@example.com'))
+        $response = $this->withHeader('Authorization', 'Bearer '.$this->tokenFor('company1@example.com'))
             ->getJson('/api/company/route');
 
         $response->assertStatus(200);

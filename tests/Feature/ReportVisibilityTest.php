@@ -20,7 +20,7 @@ class ReportVisibilityTest extends TestCase
         $this->seed();
 
         // Report 1 belongs to ahmed@example.com.
-        $this->withHeader('Authorization', 'Bearer ' . $this->tokenFor('fatma@example.com'))
+        $this->withHeader('Authorization', 'Bearer '.$this->tokenFor('fatma@example.com'))
             ->getJson('/api/reports/1')
             ->assertStatus(403);
     }
@@ -29,7 +29,7 @@ class ReportVisibilityTest extends TestCase
     {
         $this->seed();
 
-        $this->withHeader('Authorization', 'Bearer ' . $this->tokenFor('ahmed@example.com'))
+        $this->withHeader('Authorization', 'Bearer '.$this->tokenFor('ahmed@example.com'))
             ->getJson('/api/reports/1')
             ->assertStatus(200)
             ->assertJsonPath('data.id', 1);
@@ -39,7 +39,7 @@ class ReportVisibilityTest extends TestCase
     {
         $this->seed();
 
-        $this->withHeader('Authorization', 'Bearer ' . $this->tokenFor('company1@example.com'))
+        $this->withHeader('Authorization', 'Bearer '.$this->tokenFor('company1@example.com'))
             ->getJson('/api/reports/1')
             ->assertStatus(200);
     }
@@ -48,7 +48,7 @@ class ReportVisibilityTest extends TestCase
     {
         $this->seed();
 
-        $this->withHeader('Authorization', 'Bearer ' . $this->tokenFor('admin@cleancity.com'))
+        $this->withHeader('Authorization', 'Bearer '.$this->tokenFor('admin@cleancity.com'))
             ->getJson('/api/reports/1')
             ->assertStatus(200);
     }

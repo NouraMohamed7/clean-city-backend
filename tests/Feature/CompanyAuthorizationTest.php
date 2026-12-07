@@ -24,7 +24,7 @@ class CompanyAuthorizationTest extends TestCase
         $report = Report::findOrFail(2);
         $this->assertSame(3, $report->assigned_company_id);
 
-        $this->withHeader('Authorization', 'Bearer ' . $this->tokenFor('company2@example.com'))
+        $this->withHeader('Authorization', 'Bearer '.$this->tokenFor('company2@example.com'))
             ->patchJson('/api/company/reports/2/status', ['status' => 'resolved'])
             ->assertStatus(403);
 
@@ -35,7 +35,7 @@ class CompanyAuthorizationTest extends TestCase
     {
         $this->seed();
 
-        $this->withHeader('Authorization', 'Bearer ' . $this->tokenFor('company3@example.com'))
+        $this->withHeader('Authorization', 'Bearer '.$this->tokenFor('company3@example.com'))
             ->patchJson('/api/company/reports/2/status', ['status' => 'resolved'])
             ->assertStatus(200);
 
