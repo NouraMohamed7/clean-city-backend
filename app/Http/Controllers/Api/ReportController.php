@@ -54,6 +54,12 @@ class ReportController extends Controller
 
     public function updateStatus(UpdateReportRequest $request, Report $report)
     {
+        $company = $request->user()->company;
+
+        if (! $company || $report->assigned_company_id !== $company->id) {
+            return $this->errorResponse('You can only update reports assigned to your company', 403);
+        }
+
         $updated = $this->reportService->updateStatus(
             $report,
             $request->status,
