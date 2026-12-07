@@ -17,7 +17,9 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'role' => ['sometimes', 'in:user,company,admin'],
+            // Public signup may only create citizens or companies.
+            // Admin accounts are created by the seeder / console, never through the API.
+            'role' => ['sometimes', 'in:user,company'],
             'city_id' => ['nullable', 'exists:cities,id'],
             'company.name' => ['required_if:role,company', 'string', 'max:255'],
             'company.city_id' => ['required_if:role,company', 'exists:cities,id'],
