@@ -46,8 +46,19 @@ class ReportController extends Controller
         return $this->successResponse($report, 'Report submitted successfully', 201);
     }
 
-    public function show(Report $report)
+    public function show(Request $request, Report $report)
     {
+        $user = $request->user();
+        $companyId = $user->company?->id;
+
+        $canView = $user->id === $report->user_id
+            || $user->role === 'admin'
+            || ($companyId !== null && $companyId === $report->assigned_company_id);
+
+        if (! $canView) {
+            return $this->errorResponse('You are not allowed to view this report', 403);
+        }
+
         $report->load(['images', 'city', 'category', 'user', 'assignedCompany', 'statusHistory.changer', 'upvotes']);
         return $this->successResponse($report, 'Report retrieved');
     }
