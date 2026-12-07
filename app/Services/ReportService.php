@@ -8,6 +8,7 @@ use App\Models\Report;
 use App\Models\ReportImage;
 use App\Models\StatusHistory;
 use App\Helpers\TokenHelper;
+use App\Support\Uploads;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\UploadedFile;
@@ -48,7 +49,7 @@ if ($images) {
 
     foreach ($images as $image) {
 
-        $path = $image->store('reports/' . $report->id, 'public');
+        $path = $image->store('reports/' . $report->id, Uploads::disk());
 
         ReportImage::create([
             'report_id' => $report->id,
@@ -114,7 +115,7 @@ if ($images) {
      */
     public function uploadAfterImage(Report $report, $image): ReportImage
     {
-        $path = $image->store('reports/' . $report->id, 'public');
+        $path = $image->store('reports/' . $report->id, Uploads::disk());
 
         return ReportImage::create([
             'report_id' => $report->id,

@@ -3,12 +3,12 @@
 namespace App\Jobs;
 
 use App\Models\Report;
+use App\Support\Uploads;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Storage;
 
 class ProcessImageUpload implements ShouldQueue
 {
@@ -22,10 +22,15 @@ class ProcessImageUpload implements ShouldQueue
     public function handle(): void
     {
         foreach ($this->imagePaths as $path) {
-            // Process image (resize, optimize, etc.)
-            $fullPath = Storage::disk('public')->path($path);
+            if (! Uploads::exists($path)) {
+                continue;
+            }
 
-            if (file_exists($fullPath)) {
+            // On a local disk the file can be rewritten in place; object
+            // storage has no local path, so those files are left untouched.
+            $fullPath = Uploads::localPath($path);
+
+            if ($fullPath !== null && file_exists($fullPath)) {
                 // Image optimization logic here
                 // Example: resize to multiple sizes
             }

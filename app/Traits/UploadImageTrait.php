@@ -2,20 +2,21 @@
 
 namespace App\Traits;
 
+use App\Support\Uploads;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 trait UploadImageTrait
 {
     /**
-     * Upload image to storage
+     * Upload image to the configured upload disk
      */
     protected function uploadImage($image, string $folder = 'images'): string
     {
         $filename = Str::random(20) . '_' . time() . '.' . $image->getClientOriginalExtension();
-        $path = $image->storeAs("public/{$folder}", $filename);
+        $path = $image->storeAs($folder, $filename, Uploads::disk());
 
-        return Storage::url($path);
+        return Uploads::url($path) ?? $path;
     }
 
     /**
@@ -37,8 +38,10 @@ trait UploadImageTrait
      */
     protected function deleteImage(string $path): bool
     {
-        if (Storage::exists($path)) {
-            return Storage::delete($path);
+        $disk = Storage::disk(Uploads::disk());
+
+        if ($disk->exists($path)) {
+            return $disk->delete($path);
         }
 
         return false;
