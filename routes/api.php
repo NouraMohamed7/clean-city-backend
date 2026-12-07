@@ -20,8 +20,12 @@ use App\Http\Controllers\Api\SeasonalAlertController;
 |--------------------------------------------------------------------------
 */
 
-Route::post('/auth/register', [AuthController::class, 'register']);
-Route::post('/auth/login', [AuthController::class, 'login']);
+// Six attempts per minute per IP: slow enough for a person, too slow for a
+// password-guessing script.
+Route::middleware('throttle:6,1')->group(function () {
+    Route::post('/auth/register', [AuthController::class, 'register']);
+    Route::post('/auth/login', [AuthController::class, 'login']);
+});
 
 Route::get('/cities', [CityController::class, 'index']);
 Route::get('/categories', [CategoryController::class, 'index']);
@@ -38,7 +42,7 @@ Route::get('/leaderboard', [LeaderboardController::class, 'index']);
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth:sanctum', 'active'])->group(function () {
+Route::middleware(['auth:sanctum', 'active', 'throttle:60,1'])->group(function () {
 
     // Auth
     Route::post('/auth/logout', [AuthController::class, 'logout']);
