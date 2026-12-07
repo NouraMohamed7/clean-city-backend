@@ -39,14 +39,26 @@ class CompanyController extends Controller
         return $this->successResponse($reports, 'Company reports retrieved');
     }
 
-    public function stats(Request $request, Company $company)
+    public function stats(Request $request)
     {
+        $company = $request->user()->company;
+
+        if (! $company) {
+            return $this->errorResponse('No company profile is linked to this account', 404);
+        }
+
         $stats = $this->companyService->getPerformance($company);
         return $this->successResponse($stats, 'Company stats retrieved');
     }
 
-    public function route(Request $request, Company $company)
+    public function route(Request $request)
     {
+        $company = $request->user()->company;
+
+        if (! $company) {
+            return $this->errorResponse('No company profile is linked to this account', 404);
+        }
+
         $route = $this->routeService->calculate($company);
         return $this->successResponse($route, 'Route calculated');
     }
