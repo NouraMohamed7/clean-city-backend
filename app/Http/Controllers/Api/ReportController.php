@@ -39,6 +39,12 @@ class ReportController extends Controller
 
         $perPage = min(max((int) $request->input('per_page', 10), 1), 50);
         $reports = $query->latest()->paginate($perPage);
+
+        // Anyone can browse this list, so the tracking link and the owner id
+        // stay out of it. The reporter still gets the token back when they
+        // create the report.
+        $reports->getCollection()->each->makeHidden(['tracking_token', 'user_id']);
+
         return $this->paginatedResponse($reports, 'Reports retrieved');
     }
 
@@ -139,6 +145,13 @@ class ReportController extends Controller
         if (!$report) {
             return $this->errorResponse('Report not found', 404);
         }
+
+        // Whoever holds the token sees the report, not the accounts behind it.
+        $report->makeHidden(['tracking_token', 'user_id']);
+        $report->statusHistory->each(function ($entry) {
+            $entry->makeHidden(['changed_by']);
+            $entry->changer?->makeHidden(['email', 'phone', 'remember_token']);
+        });
 
         return $this->successResponse($report, 'Report tracked successfully');
     }
