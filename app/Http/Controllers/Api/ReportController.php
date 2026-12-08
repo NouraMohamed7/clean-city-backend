@@ -37,7 +37,8 @@ class ReportController extends Controller
             $query->where('severity', $request->severity);
         }
 
-        $reports = $query->latest()->paginate($request->per_page ?? 10);
+        $perPage = min(max((int) $request->input('per_page', 10), 1), 50);
+        $reports = $query->latest()->paginate($perPage);
         return $this->paginatedResponse($reports, 'Reports retrieved');
     }
 
