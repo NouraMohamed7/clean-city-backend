@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Report;
-use App\Models\ReportImage;
 use App\Models\StatusHistory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -107,12 +106,10 @@ class ReportSeeder extends Seeder
                 'note' => $report->status === 'pending' ? 'Report submitted' : 'Auto-assigned by system',
             ]);
 
-            // Images (placeholder)
-            ReportImage::create([
-                'report_id' => $report->id,
-                'image_path' => 'reports/' . $report->id . '/placeholder.jpg',
-                'type' => 'before',
-            ]);
+            // No image row here. The old placeholder.jpg path was never written
+            // to disk, so every seeded report carried an image row that 404'd,
+            // and a seeded file would not survive a redeploy on an ephemeral
+            // filesystem either. Real photos come from an actual upload.
         }
     }
 }
