@@ -46,6 +46,7 @@ COPY --from=assets /app/public/build ./public/build
 COPY docker/apache-vhost.conf /etc/apache2/sites-available/000-default.conf
 COPY docker/mpm-prefork.conf /etc/apache2/mods-available/mpm_prefork.conf
 COPY docker/start.sh /usr/local/bin/start.sh
+COPY docker/php.ini /usr/local/etc/php/conf.d/99-uploads.ini
 
 RUN composer dump-autoload --optimize --no-dev --no-interaction \
     && chmod +x /usr/local/bin/start.sh \
