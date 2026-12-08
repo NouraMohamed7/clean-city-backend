@@ -28,6 +28,8 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/companies', [CompanyController::class, 'index']);
 
 Route::get('/reports/track/{token}', [ReportController::class, 'track']);
+Route::get('/reports', [ReportController::class, 'index']);
+Route::get('/reports/{report}', [ReportController::class, 'show']);
 Route::get('/leaderboard', [LeaderboardController::class, 'index']);
 
 /*
@@ -45,7 +47,6 @@ Route::middleware('auth:sanctum')->group(function () {
     // Reports (Citizen)
     Route::post('/reports', [ReportController::class, 'store']);
     Route::get('/my-reports', [ReportController::class, 'myReports']);
-    Route::get('/reports/{report}', [ReportController::class, 'show']);
     Route::post('/reports/{report}/upvote', [UpvoteController::class, 'toggle']);
     Route::post('/reports/{report}/rate', [RatingController::class, 'store']);
 
