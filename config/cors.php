@@ -19,9 +19,15 @@ return [
 
     'allowed_methods' => ['*'],
 
-    'allowed_origins' => ['*'],
+    // Only the site itself may call the API from a browser. Set FRONTEND_URL to
+    // the deployed site; local dev origins are allowed through the pattern below.
+    'allowed_origins' => array_values(array_filter([
+        env('FRONTEND_URL', 'https://clean-city-frontend.vercel.app'),
+    ])),
 
-    'allowed_origins_patterns' => [],
+    'allowed_origins_patterns' => [
+        '#^http://(localhost|127\.0\.0\.1)(:\d+)?$#',
+    ],
 
     'allowed_headers' => ['*'],
 
@@ -29,6 +35,6 @@ return [
 
     'max_age' => 0,
 
-    'supports_credentials' => true,
+    'supports_credentials' => false,
 
 ];
