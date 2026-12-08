@@ -5,16 +5,19 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Admin
+        // Admin. The password is never written in the repo: set ADMIN_SEED_PASSWORD
+        // before seeding, otherwise a random one is used and printed once.
+        $adminPassword = env('ADMIN_SEED_PASSWORD') ?: Str::random(40);
         User::create([
             'name' => 'System Admin',
             'email' => 'admin@cleancity.com',
-            'password' => Hash::make('password123'),
+            'password' => Hash::make($adminPassword),
             'role' => 'admin',
             'city_id' => 1,
             'total_points' => 0,

@@ -18,7 +18,12 @@ class ReportController extends Controller
 
     public function index(Request $request)
     {
-        $query = Report::with(['images', 'city', 'category', 'user', 'assignedCompany']);
+        $relations = ['images', 'city', 'category', 'assignedCompany'];
+        if ($request->user()) {
+            $relations[] = 'user';
+        }
+
+        $query = Report::with($relations);
 
         if ($request->has('status')) {
             $query->where('status', $request->status);
@@ -61,6 +66,35 @@ class ReportController extends Controller
 
         $report->load(['images', 'city', 'category', 'user', 'assignedCompany', 'statusHistory.changer', 'upvotes']);
         return $this->successResponse($report, 'Report retrieved');
+    }
+
+    /**
+     * The same report for visitors who are not signed in: the story of the
+     * report without the reporter's details, so the site can show it publicly.
+     */
+    public function publicShow(Report $report)
+    {
+        $report->load(['images', 'city', 'category', 'assignedCompany']);
+
+        return $this->successResponse([
+            'id' => $report->id,
+            'title' => $report->title,
+            'description' => $report->description,
+            'severity' => $report->severity,
+            'status' => $report->status,
+            'address' => $report->address,
+            'latitude' => $report->latitude,
+            'longitude' => $report->longitude,
+            'upvotes_count' => $report->upvotes_count,
+            'created_at' => $report->created_at,
+            'city' => $report->city,
+            'category' => $report->category,
+            'assigned_company' => $report->assignedCompany,
+            'images' => $report->images,
+            'status_history' => $report->statusHistory()
+                ->latest()
+                ->get(['id', 'to_status', 'note', 'created_at']),
+        ], 'Report retrieved');
     }
 
     public function updateStatus(UpdateReportRequest $request, Report $report)
